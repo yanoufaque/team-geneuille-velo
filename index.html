@@ -102,6 +102,16 @@
       .card,.ride-body,.docs,.join-panel{padding:20px}
     }
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+    .club-stats,.group-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .club-stats{margin-top:24px}
+    .club-stats>div,.group-card{background:#fffdf7;border:1px solid var(--line);border-radius:16px;padding:17px}
+    .club-stats strong{display:block;color:var(--forest);font-size:1.9rem;line-height:1.2}
+    .club-stats span,.group-card small{color:var(--muted);font-size:.87rem}
+    .subheading{margin:26px 0 14px;font-size:1.35rem}
+    .group-card strong{display:block;color:var(--forest);margin-top:7px}
+    .extra-panel{background:#fffdf7;border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:16px}
+    .extra-panel p{color:var(--muted);margin-top:6px}
+    @media(max-width:640px){.club-stats,.group-grid{grid-template-columns:repeat(2,1fr)}}
   </style>
 </head>
 <body>
@@ -137,28 +147,59 @@
       <div class="wrap">
         <div class="section-head">
           <div><div class="kicker">01 · Le club</div><h2>Un club qui roule pour tous</h2></div>
-          <p>Que vous remontiez en selle ou prépariez votre prochaine grande sortie, vous trouverez votre place parmi nous.</p>
+          <p>Créé en 2018, Team Geneuille Vélo fait vivre le cyclisme à Geneuille. Le club organise des sorties et des événements, et sensibilise chacun aux risques de la pratique.</p>
         </div>
         <div class="values">
           <article class="card"><div class="icon" aria-hidden="true">☕</div><h3>Convivialité</h3><p>On roule à son rythme et on prend le temps de discuter, sur le vélo comme à la pause.</p></article>
           <article class="card"><div class="icon" aria-hidden="true">🤝</div><h3>Partage</h3><p>Conseils, itinéraires et coups de main font partie de chaque sortie. Les nouveaux sont les bienvenus.</p></article>
           <article class="card"><div class="icon" aria-hidden="true">⛑️</div><h3>Sécurité</h3><p>Casque, vélo en bon état et respect des autres nous accompagnent sur tous les parcours.</p></article>
         </div>
+        <div class="club-stats" aria-label="Le club en 2026">
+          <div><strong>2018</strong><span>Création du club</span></div>
+          <div><strong>80</strong><span>Adhérents et adhérentes</span></div>
+          <div><strong>10</strong><span>Féminines</span></div>
+          <div><strong>21</strong><span>Licenciés</span></div>
+        </div>
+        <p class="note">Chiffres présentés à l’assemblée générale 2026. Le club est affilié à la FFC et à la FSGT depuis 2019.</p>
         <div class="disciplines"><strong>Nos pratiques</strong><span class="pill">Route</span><span class="pill">VTT</span><span class="pill">Gravel</span><span class="pill">Balades loisirs</span></div>
       </div>
     </section>
     <section class="schedule" id="sorties">
       <div class="wrap">
         <div class="section-head">
-          <div><div class="kicker">02 · Sorties</div><h2>À vos agendas</h2></div>
-          <p>Des rendez-vous réguliers pour explorer les environs. Les horaires ci-dessous sont des exemples à adapter au club.</p>
+          <div><div class="kicker">02 · Sorties</div><h2>Les sorties du club</h2></div>
+          <p>Pour 2027, le club prévoit trois sorties par mois. Le programme se construit avec les adhérents, selon leurs envies et leurs objectifs.</p>
         </div>
+        <h3 class="subheading">Quatre groupes pour rouler à son rythme</h3>
+        <div class="group-grid">
+          <div class="group-card"><small>Groupe 1</small><h3>Ambition</h3><strong>29 à 33 km/h</strong></div>
+          <div class="group-card"><small>Groupe 2</small><h3>Progression</h3><strong>27 à 30 km/h</strong></div>
+          <div class="group-card"><small>Groupe 3</small><h3>Passion</h3><strong>25 à 28 km/h</strong></div>
+          <div class="group-card"><small>Groupe 4</small><h3>Loisir</h3><strong>22 à 26 km/h</strong></div>
+        </div>
+        <p class="note">Moyennes indicatives présentées à l’AG 2026. Le fonctionnement des groupes sera discuté avec les adhérents pour 2027.</p>
+        <h3 class="subheading">Le programme envisagé pour 2027</h3>
         <div class="rides">
-          <article class="ride"><div class="ride-top"><h3>Mercredi</h3><small>14 h 00</small></div><div class="ride-body"><h3>Balade découverte</h3><span class="level">Débutant</span><p>Un parcours tranquille pour prendre confiance et découvrir les chemins.</p><div class="meeting">📍 Place de la mairie</div></div></article>
-          <article class="ride"><div class="ride-top"><h3>Samedi</h3><small>9 h 30</small></div><div class="ride-body"><h3>Gravel & VTT</h3><span class="level">Intermédiaire</span><p>Des chemins variés et quelques côtes pour s’amuser hors des routes.</p><div class="meeting">📍 Parking du parc</div></div></article>
-          <article class="ride"><div class="ride-top"><h3>Dimanche</h3><small>8 h 30</small></div><div class="ride-body"><h3>Sortie route</h3><span class="level">Sportif</span><p>Une boucle plus longue pour partager l’effort et profiter du paysage.</p><div class="meeting">📍 Place de la mairie</div></div></article>
+          <article class="ride"><div class="ride-top"><h3>Janvier</h3></div><div class="ride-body"><h3>Endurance de base</h3><p>Construire le fond et retrouver des habitudes de sortie ensemble.</p></div></article>
+          <article class="ride"><div class="ride-top"><h3>Février</h3></div><div class="ride-body"><h3>Technique</h3><p>Travailler les bordures et les éventails en groupe.</p></div></article>
+          <article class="ride"><div class="ride-top"><h3>Mars</h3></div><div class="ride-body"><h3>Jeux de course</h3><p>Simuler la course et découvrir des parcours avec des bosses.</p></div></article>
         </div>
-        <p class="note">Les parcours et horaires peuvent évoluer selon la météo. Contactez le club avant votre première sortie.</p>
+        <p class="note">La suite prévoit des sorties longues pour préparer les cyclos et des rencontres inter-clubs à construire. Les horaires et lieux seront communiqués par le club.</p>
+        <div class="extra-panel">
+          <h3>Longue distance, esprit brevet</h3>
+          <p>Après quatre sorties en 2026, deux de 200 km et deux de 300 km, le club souhaite poursuivre ces rendez-vous pour les adhérents. Les dates seront annoncées au fil de la saison. Ces sorties sont proposées dans l’esprit brevet, sans homologation.</p>
+        </div>
+        <div class="extra-panel">
+          <h3>La sécurité en groupe</h3>
+          <p>Notre objectif reste zéro chute et zéro accident. Des groupes adaptés au niveau, deux cyclistes de front au maximum, des dangers signalés à tous et des éclairages visibles aident chacun à rouler sereinement.</p>
+        </div>
+        <h3 class="subheading">Les rendez-vous envisagés en 2027</h3>
+        <div class="rides">
+          <article class="ride"><div class="ride-top"><h3>Rioz</h3></div><div class="ride-body"><h3>Rando de Rioz</h3><p>Dimanche 23 mai 2027 · Reconduction envisagée.</p></div></article>
+          <article class="ride"><div class="ride-top"><h3>Geneuille</h3></div><div class="ride-body"><h3>Cyclo-cross</h3><p>Lundi 1er novembre 2027 · Reconduction envisagée.</p></div></article>
+          <article class="ride"><div class="ride-top"><h3>Cyclos locales</h3></div><div class="ride-body"><h3>Rouler ensemble</h3><p>Flèches Bisontines, Vache qui Rit, Louis Pasteur, Trans’Ju, Ultra Ekoi et Baume-les-Dames figurent parmi les objectifs évoqués.</p></div></article>
+        </div>
+        <p class="note">Perspectives présentées à l’AG 2026. Les organisations restent soumises aux choix des adhérents.</p>
       </div>
     </section>
     <section id="adhesion">
