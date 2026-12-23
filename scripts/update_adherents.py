@@ -80,8 +80,7 @@ def lire_par_tarif(token):
 
 
 def mettre_a_jour(html, total, licencies, date):
-    note = ("Chiffres présentés à l’assemblée générale 2026. "
-            "Adhésions et licenciés {} : compteur HelloAsso, mis à jour le {}."
+    note = ("Adhésions et licenciés {} : compteur HelloAsso, mis à jour le {}."
             ).format(SAISON, date.strftime("%d/%m/%Y"))
     html, n = NOMBRE_RE.subn(r"\g<1>{}\g<2>".format(total), html)
     html, k = LICENCIES_RE.subn(r"\g<1>{}\g<2>".format(licencies), html)
