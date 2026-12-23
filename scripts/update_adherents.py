@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Met à jour le nombre d'adhérents de index.html depuis l'API HelloAsso.
+"""Met à jour le nombre d'adhésions de index.html depuis l'API HelloAsso.
 
 Sans PUBLIER=true, le script affiche ce qu'il ferait sans rien modifier.
 Les journaux GitHub Actions sont publics : ne jamais y écrire de montant,
@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 
 API = "https://api.helloasso.com"
 ORG = "team-geneuille-velo-25"
-# À changer à chaque nouvelle saison, avec le lien d'inscription de index.html.
+# À changer à chaque nouvelle saison, avec les textes et le lien d'inscription de index.html.
 FORM = "adhesion-tgv-2027-1"
 SAISON = "2027"
 
@@ -63,8 +63,8 @@ def lire_total():
 
 
 def mettre_a_jour(html, total, date):
-    note = ("Adhésions {} enregistrées sur HelloAsso, mises à jour le {}. "
-            "Licenciés : chiffre présenté à l’assemblée générale 2026."
+    note = ("Chiffres présentés à l’assemblée générale 2026. "
+            "Adhésions {} : compteur HelloAsso, mis à jour le {}."
             ).format(SAISON, date.strftime("%d/%m/%Y"))
     html, n = NOMBRE_RE.subn(r"\g<1>{}\g<2>".format(total), html)
     html, m = NOTE_RE.subn(r"\g<1>{}\g<2>".format(note), html)
