@@ -50,9 +50,17 @@
     .icon{width:43px;height:43px;display:grid;place-items:center;border-radius:12px;background:var(--sage);font-size:1.35rem;margin-bottom:14px}
     h3{font-size:1.2rem;letter-spacing:-.025em;line-height:1.3}
     .card p{color:var(--muted);margin-top:7px;font-size:.96rem}
-    .disciplines{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;align-items:center}
-    .disciplines strong{margin-right:5px}
-    .pill{border:1px solid #abc9dc;border-radius:99px;padding:5px 13px;font-size:.87rem;font-weight:650}
+    .disciplines{margin-top:26px}
+    .practice-grid{display:grid;grid-template-columns:4fr 1fr 1fr;gap:12px;margin-top:12px;align-items:end}
+    .practice{position:relative;overflow:hidden;background:#fffdf7;border:1px solid var(--line);border-radius:16px;padding:14px 17px}
+    .practice strong,.practice span{display:block;position:relative}
+    .practice strong{color:var(--forest);font-size:1.05rem;line-height:1.3}
+    .practice span{color:var(--muted);font-size:.87rem}
+    .practice-main{min-height:150px;padding:22px 24px;background:var(--forest);border-color:var(--forest)}
+    .practice-main svg{position:absolute;inset:0;width:100%;height:100%}
+    .practice-main strong{color:var(--white);font-size:2.2rem;line-height:1.1}
+    .practice-main span{color:var(--white);font-size:1rem}
+    @media(max-width:640px){.practice-grid{grid-template-columns:1fr 1fr}.practice-main{grid-column:1/-1;min-height:180px}.practice-main svg{top:auto;bottom:0;height:90px}}
     .schedule{background:#e5f1f8;border-block:1px solid var(--line)}
     .rides{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
     .ride{background:#fffdf7;border:1px solid #c4dbe8;border-radius:18px;overflow:hidden}
@@ -188,7 +196,17 @@
           <div><strong id="nb-licencies">1</strong><span>Licenciés 2027</span></div>
         </div>
         <p class="note" id="note-chiffres">Adhésions et licenciés 2027 : compteur HelloAsso, mis à jour le 23/12/2026.</p>
-        <div class="disciplines"><strong>Nos pratiques</strong><span class="pill">Route</span><span class="pill">VTT</span><span class="pill">Gravel</span></div>
+        <div class="disciplines">
+          <h3>Nos pratiques</h3>
+          <div class="practice-grid">
+            <div class="practice practice-main">
+              <svg viewBox="0 0 600 150" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><path d="M0 150V104Q90 62 190 88T390 60T600 78V150Z" fill="#1f6ba6"/><path d="M250 150C330 118 520 126 500 98C488 82 430 88 440 71L446 71C442 84 540 78 552 100C566 128 440 126 400 150Z" fill="#07315a"/><path d="M325 150C380 124 540 126 526 99C516 82 440 86 443 71" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="11 9"/></svg>
+              <strong>Route</strong><span>Notre pratique principale</span>
+            </div>
+            <div class="practice"><strong>VTT</strong><span>En complément</span></div>
+            <div class="practice"><strong>Gravel</strong><span>En complément</span></div>
+          </div>
+        </div>
       </div>
     </section>
     <section class="schedule" id="sorties">
