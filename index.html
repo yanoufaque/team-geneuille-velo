@@ -58,6 +58,21 @@
     .practice span{color:var(--muted);font-size:.87rem}
     .practice-main{min-height:150px;padding:22px 24px;background:var(--forest);border-color:var(--forest)}
     .practice-main svg{position:absolute;inset:0;width:100%;height:100%}
+    .rider{transform:translate(425px,131px) scale(1.05);animation:rider 14s linear infinite}
+    @keyframes rider{
+      0%{transform:translate(255px,178px) scale(1.5)}
+      14%{transform:translate(325px,150px) scale(1.35)}
+      28%{transform:translate(382px,137px) scale(1.2)}
+      44%{transform:translate(451px,126px) scale(1)}
+      58%{transform:translate(508px,115px) scale(.78)}
+      65%{transform:translate(524px,103px) scale(.64)}
+      67%{transform:translate(524px,98px) scale(-.6,.6)}
+      74%{transform:translate(508px,90px) scale(-.5,.5)}
+      81%{transform:translate(480px,84px) scale(-.4,.4)}
+      87%{transform:translate(453px,79px) scale(-.3,.3);opacity:1}
+      91%,100%{transform:translate(443px,72px) scale(-.2,.2);opacity:0}
+    }
+    @media(prefers-reduced-motion:reduce){.rider{animation:none}}
     .practice-main strong{color:var(--white);font-size:2.2rem;line-height:1.1}
     .practice-main span{color:var(--white);font-size:1rem}
     @media(max-width:640px){.practice-grid{grid-template-columns:1fr 1fr}.practice-main{grid-column:1/-1;min-height:180px}.practice-main svg{top:auto;bottom:0;height:90px}}
@@ -200,7 +215,7 @@
           <h3>Nos pratiques</h3>
           <div class="practice-grid">
             <div class="practice practice-main">
-              <svg viewBox="0 0 600 150" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><path d="M0 150V104Q90 62 190 88T390 60T600 78V150Z" fill="#1f6ba6"/><path d="M250 150C330 118 520 126 500 98C488 82 430 88 440 71L446 71C442 84 540 78 552 100C566 128 440 126 400 150Z" fill="#07315a"/><path d="M325 150C380 124 540 126 526 99C516 82 440 86 443 71" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="11 9"/></svg>
+              <svg viewBox="0 0 600 150" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><path d="M0 150V104Q90 62 190 88T390 60T600 78V150Z" fill="#1f6ba6"/><path d="M250 150C330 118 520 126 500 98C488 82 430 88 440 71L446 71C442 84 540 78 552 100C566 128 440 126 400 150Z" fill="#07315a"/><path d="M325 150C380 124 540 126 526 99C516 82 440 86 443 71" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="11 9"/><g class="rider" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#fff" stroke-width="1.8"><circle cx="-13" cy="-9" r="9"/><circle cx="13" cy="-9" r="9"/><path d="M-13-9L-5-23L8-23L-1-9ZM-1-9L-6-26M13-9L8-26H12Q16-25 13-21"/></g><path d="M-6-28L2-20L-1-8H2" stroke="#ffd9b3" stroke-width="3.2"/><path d="M4-35L6-28L13-26" stroke="#ffd9b3" stroke-width="2.4"/><path d="M-6-28L4-35" stroke="#ff8a00" stroke-width="6.5"/><circle cx="9" cy="-40" r="3.4" fill="#ffd9b3"/><path d="M5-41Q8-47 13-41Z" fill="#fff" stroke="#fff"/></g></svg>
               <strong>Route</strong><span>Notre pratique principale</span>
             </div>
             <div class="practice"><strong>VTT</strong><span>En complément</span></div>
