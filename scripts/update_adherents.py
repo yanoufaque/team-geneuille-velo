@@ -5,6 +5,7 @@ Sans PUBLIER=true, le script affiche ce qu'il ferait sans rien modifier.
 Les journaux GitHub Actions sont publics : ne jamais y écrire de montant,
 de jeton ou de donnée personnelle.
 """
+import collections
 import datetime
 import json
 import os
@@ -59,7 +60,24 @@ def lire_total():
                     "statistiques du formulaire", token=token)
     if "totalParticipant" not in stats:
         sys.exit("totalParticipant absent, champs reçus : " + ", ".join(sorted(stats)))
+    print("Par tarif :", dict(lire_par_tarif(token)))
     return int(stats["totalParticipant"])
+
+
+def lire_par_tarif(token):
+    """Nombre d'adhésions valides par tarif (aucun nom d'adhérent n'est conservé)."""
+    tarifs = collections.Counter()
+    page = 1
+    while True:
+        rep = appeler("{}/v5/organizations/{}/forms/Membership/{}/items?{}".format(
+            API, ORG, FORM, urllib.parse.urlencode({"pageIndex": page, "pageSize": 100})),
+            "liste des adhésions", token=token)
+        for item in rep["data"]:
+            if item.get("type") == "Membership" and item.get("state") in ("Processed", "Registered"):
+                tarifs[item.get("name", "?")] += 1
+        if page >= rep["pagination"]["totalPages"] or not rep["data"]:
+            return tarifs
+        page += 1
 
 
 def mettre_a_jour(html, total, date):
