@@ -88,6 +88,7 @@
     .note{font-size:.87rem;color:var(--muted);margin-top:16px}
     .join-grid{display:grid;gap:22px;align-items:stretch}
     .join-panel{background:var(--forest);color:var(--paper);padding:26px;border-radius:20px}
+    .join-panel{display:flex;align-items:center;gap:36px}.join-text{flex:1;min-width:0}.join-logo{flex:none;border-radius:50%}
     .join-panel h3{font-size:1.5rem}
     .price-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #5384a8}
     .price-row strong{font-size:1.2rem}
@@ -120,6 +121,7 @@
       section{padding:42px 0}
       .section-head{margin-bottom:20px}
       .card,.ride-body,.join-panel{padding:20px}
+      .join-panel{display:block}.join-logo{display:block;width:96px;height:96px;margin:0 auto 14px}
     }
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
     .club-stats,.group-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.club-stats{grid-template-columns:repeat(3,1fr)}
@@ -266,12 +268,15 @@
         <div class="section-head"><div><div class="kicker">03 · Adhésion</div><h2>Rejoignez le peloton</h2></div></div>
         <div class="join-grid">
           <div class="join-panel">
+            <img class="join-logo" src="images/logo-tgv-400.webp" width="190" height="190" alt="" loading="lazy">
+            <div class="join-text">
             <h3>Cotisation annuelle</h3>
             <div class="price-row"><span>Non licencié</span><strong>30 €</strong></div>
             <div class="price-row"><span>Licencié</span><strong>Gratuit</strong></div>
             <p>La cotisation annuelle au club est de 30 € pour les non-licenciés. Elle est offerte aux licenciés.</p>
             
             <a class="button" href="https://www.helloasso.com/associations/team-geneuille-velo-25/adhesions/adhesion-tgv-2027-1">Inscription sur HelloAsso <span aria-hidden="true">→</span></a>
+            </div>
           </div>
         </div>
       </div>
