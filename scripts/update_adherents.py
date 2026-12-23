@@ -1,108 +1,92 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""Met a jour le nombre d'adherents sur index.html depuis l'API HelloAsso."""
+"""Met à jour le nombre d'adhérents de index.html depuis l'API HelloAsso.
+
+Sans PUBLIER=true, le script affiche ce qu'il ferait sans rien modifier.
+Les journaux GitHub Actions sont publics : ne jamais y écrire de montant,
+de jeton ou de donnée personnelle.
+"""
 import datetime
 import json
 import os
 import re
-import subprocess
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
+from zoneinfo import ZoneInfo
 
-ORG = os.environ.get("HELLOASSO_ORG", "team-geneuille-velo-25")
-FORM = os.environ.get("HELLOASSO_FORM", "adhesion-tgv-2027-1")
-CLIENT_ID = os.environ["HELLOASSO_CLIENT_ID"]
-CLIENT_SECRET = os.environ["HELLOASSO_CLIENT_SECRET"]
-MARKER = "Adhérents et adhérentes"
-CAPTION_RE = re.compile(r"Chiffres présentés à l’AG 2026\.?")
+API = "https://api.helloasso.com"
+ORG = "team-geneuille-velo-25"
+# À changer à chaque nouvelle saison, avec le lien d'inscription de index.html.
+FORM = "adhesion-tgv-2027-1"
+SAISON = "2027"
 
-
-def post(url, data):
-    req = urllib.request.Request(url, data=urllib.parse.urlencode(data).encode("utf-8"),
-                                 headers={"Content-Type": "application/x-www-form-urlencoded"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read().decode("utf-8"))
+PAGE = "index.html"
+NOMBRE_RE = re.compile(r'(<strong id="nb-adherents">)\d+(</strong>)')
+NOTE_RE = re.compile(r'(<p class="note" id="note-chiffres">)[^<]*(</p>)')
 
 
-def get_json(url, token):
-    req = urllib.request.Request(url, headers={"Authorization": "Bearer " + token})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read().decode("utf-8"))
+def appeler(url, etape, data=None, token=None):
+    # L'agent par défaut « Python-urllib » est souvent bloqué par les pare-feu.
+    headers = {"User-Agent": "team-geneuille-velo-site/1.0", "Accept": "application/json"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    if data:
+        data = urllib.parse.urlencode(data).encode("utf-8")
+    try:
+        with urllib.request.urlopen(
+            urllib.request.Request(url, data=data, headers=headers), timeout=30
+        ) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        corps = e.read().decode("utf-8", "replace")
+        try:
+            detail = "code : {}".format(json.loads(corps).get("error", "non précisé"))
+        except (ValueError, AttributeError):
+            detail = "réponse non JSON, probablement un pare-feu"
+        sys.exit("HelloAsso a refusé l'étape « {} » : HTTP {} ({}, serveur : {})".format(
+            etape, e.code, detail, e.headers.get("Server", "inconnu")))
 
 
-def fetch_total():
-    token_data = post("https://api.helloasso.com/oauth2/token", {
-        "client_id": CLIENT_ID,
-        "client_secret": CLIENT_SECRET,
+def lire_total():
+    token = appeler(API + "/oauth2/token", "connexion", data={
+        "client_id": os.environ["HELLOASSO_CLIENT_ID"].strip(),
+        "client_secret": os.environ["HELLOASSO_CLIENT_SECRET"].strip(),
         "grant_type": "client_credentials",
-    })
-    token = token_data["access_token"]
-    url = "https://api.helloasso.com/v5/organizations/{}/forms/Membership/{}/stats".format(ORG, FORM)
-    stats = get_json(url, token)
-    total = stats.get("totalParticipant")
-    if total is None:
-        print("Stats inattendues: " + json.dumps(stats)[:2000])
-        sys.exit(1)
-    return int(total)
+    })["access_token"]
+    print("Connexion à HelloAsso réussie.")
+    stats = appeler("{}/v5/organizations/{}/forms/Membership/{}/stats".format(API, ORG, FORM),
+                    "statistiques du formulaire", token=token)
+    if "totalParticipant" not in stats:
+        sys.exit("totalParticipant absent, champs reçus : " + ", ".join(sorted(stats)))
+    return int(stats["totalParticipant"])
 
 
-def update_html(total):
-    with open("index.html", encoding="utf-8") as f:
-        html = f.read()
-    changed = False
-
-    i = html.find(MARKER)
-    if i == -1:
-        print("Marqueur non trouve, aucune modification du nombre.")
-    else:
-        j = i
-        while j > 0 and html[j - 1] in "></ \t\n\r\"'":
-            j -= 1
-        k = j
-        while k > 0 and html[k - 1].isdigit():
-            k -= 1
-        old = html[k:j]
-        if old.isdigit():
-            if old != str(total):
-                html = html[:k] + str(total) + html[j:]
-                print("Nombre d'adherents: {} -> {}".format(old, total))
-                changed = True
-            else:
-                print("Nombre d'adherents deja a jour: {}".format(total))
-        else:
-            print("Nombre actuel non trouve ('{}'), aucune modification.".format(old[:40]))
-
-    caption = ("Nombre d’adhésions enregistrées sur HelloAsso (saison en cours)"
-               " · mis à jour le {}".format(datetime.date.today().strftime("%d/%m/%Y")))
-    html2, n = CAPTION_RE.subn(caption, html)
-    if n:
-        html = html2
-        print("Mention mise a jour.")
-        changed = True
-
-    if changed:
-        with open("index.html", "w", encoding="utf-8") as f:
-            f.write(html)
-    return changed
-
-
-def commit_and_push():
-    subprocess.run(["git", "config", "user.name", "helloasso-bot"], check=True)
-    subprocess.run(["git", "config", "user.email", "actions@users.noreply.github.com"], check=True)
-    subprocess.run(["git", "add", "index.html"], check=True)
-    r = subprocess.run(["git", "commit", "-m", "Mise a jour automatique du nombre d'adherents (HelloAsso)"])
-    if r.returncode != 0:
-        print("Rien a committer.")
-        return
-    subprocess.run(["git", "push"], check=True)
+def mettre_a_jour(html, total, date):
+    note = ("Adhésions {} enregistrées sur HelloAsso, mises à jour le {}. "
+            "Licenciés : chiffre présenté à l’assemblée générale 2026."
+            ).format(SAISON, date.strftime("%d/%m/%Y"))
+    html, n = NOMBRE_RE.subn(r"\g<1>{}\g<2>".format(total), html)
+    html, m = NOTE_RE.subn(r"\g<1>{}\g<2>".format(note), html)
+    if (n, m) != (1, 1):
+        sys.exit("Repères nb-adherents / note-chiffres introuvables dans " + PAGE)
+    return html
 
 
 def main():
-    total = fetch_total()
-    print("totalParticipant = {}".format(total))
-    if update_html(total):
-        commit_and_push()
+    total = lire_total()
+    print("Adhésions {} : {}".format(SAISON, total))
+    if total == 0:
+        sys.exit("Aucune adhésion comptée : page laissée telle quelle.")
+    with open(PAGE, encoding="utf-8", newline="") as f:
+        html = f.read()
+    html = mettre_a_jour(html, total, datetime.datetime.now(ZoneInfo("Europe/Paris")).date())
+    if os.environ.get("PUBLIER") != "true":
+        print("Essai : la page serait mise à jour, rien n'est modifié.")
+        return
+    with open(PAGE, "w", encoding="utf-8", newline="") as f:
+        f.write(html)
+    print("Page mise à jour.")
 
 
 if __name__ == "__main__":

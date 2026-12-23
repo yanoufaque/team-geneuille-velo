@@ -2,7 +2,7 @@ name: Mise a jour du nombre d'adherents (HelloAsso)
 
 on:
   schedule:
-    - cron: '0 6 * * *'  # tous les jours a 7h (heure de Paris)
+    - cron: '0 6 * * *'  # tous les jours : 7h en hiver, 8h en été (heure de Paris)
   workflow_dispatch:
 
 permissions:
@@ -11,6 +11,9 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
+    env:
+      # Hors de la branche principale, simple essai : rien n'est publié.
+      PUBLIER: ${{ github.ref_name == github.event.repository.default_branch }}
     steps:
       - uses: actions/checkout@v4
 
@@ -23,3 +26,12 @@ jobs:
           HELLOASSO_CLIENT_ID: ${{ secrets.HELLOASSO_CLIENT_ID }}
           HELLOASSO_CLIENT_SECRET: ${{ secrets.HELLOASSO_CLIENT_SECRET }}
         run: python scripts/update_adherents.py
+
+      - name: Publier
+        if: env.PUBLIER == 'true'
+        run: |
+          git diff --quiet && exit 0
+          git config user.name "helloasso-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "Mise a jour automatique du nombre d'adherents (HelloAsso)" index.html
+          git push
