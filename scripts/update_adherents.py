@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Met à jour le nombre d'adhésions de index.html depuis l'API HelloAsso.
+"""Met à jour les nombres d'adhésions et de licenciés de index.html depuis l'API HelloAsso.
 
 Sans PUBLIER=true, le script affiche ce qu'il ferait sans rien modifier.
 Les journaux GitHub Actions sont publics : ne jamais y écrire de montant,
@@ -21,9 +21,13 @@ ORG = "team-geneuille-velo-25"
 # À changer à chaque nouvelle saison, avec les textes et le lien d'inscription de index.html.
 FORM = "adhesion-tgv-2027-1"
 SAISON = "2027"
+# Noms exacts des tarifs du formulaire HelloAsso.
+TARIF_LICENCIE = "Adhésion licencié"
+TARIFS = {TARIF_LICENCIE, "Non licencié"}
 
 PAGE = "index.html"
 NOMBRE_RE = re.compile(r'(<strong id="nb-adherents">)\d+(</strong>)')
+LICENCIES_RE = re.compile(r'(<strong id="nb-licencies">)\d+(</strong>)')
 NOTE_RE = re.compile(r'(<p class="note" id="note-chiffres">)[^<]*(</p>)')
 
 
@@ -49,19 +53,14 @@ def appeler(url, etape, data=None, token=None):
             etape, e.code, detail, e.headers.get("Server", "inconnu")))
 
 
-def lire_total():
+def se_connecter():
     token = appeler(API + "/oauth2/token", "connexion", data={
         "client_id": os.environ["HELLOASSO_CLIENT_ID"].strip(),
         "client_secret": os.environ["HELLOASSO_CLIENT_SECRET"].strip(),
         "grant_type": "client_credentials",
     })["access_token"]
     print("Connexion à HelloAsso réussie.")
-    stats = appeler("{}/v5/organizations/{}/forms/Membership/{}/stats".format(API, ORG, FORM),
-                    "statistiques du formulaire", token=token)
-    if "totalParticipant" not in stats:
-        sys.exit("totalParticipant absent, champs reçus : " + ", ".join(sorted(stats)))
-    print("Par tarif :", dict(lire_par_tarif(token)))
-    return int(stats["totalParticipant"])
+    return token
 
 
 def lire_par_tarif(token):
@@ -80,25 +79,31 @@ def lire_par_tarif(token):
         page += 1
 
 
-def mettre_a_jour(html, total, date):
+def mettre_a_jour(html, total, licencies, date):
     note = ("Chiffres présentés à l’assemblée générale 2026. "
-            "Adhésions {} : compteur HelloAsso, mis à jour le {}."
+            "Adhésions et licenciés {} : compteur HelloAsso, mis à jour le {}."
             ).format(SAISON, date.strftime("%d/%m/%Y"))
     html, n = NOMBRE_RE.subn(r"\g<1>{}\g<2>".format(total), html)
+    html, k = LICENCIES_RE.subn(r"\g<1>{}\g<2>".format(licencies), html)
     html, m = NOTE_RE.subn(r"\g<1>{}\g<2>".format(note), html)
-    if (n, m) != (1, 1):
-        sys.exit("Repères nb-adherents / note-chiffres introuvables dans " + PAGE)
+    if (n, k, m) != (1, 1, 1):
+        sys.exit("Repères nb-adherents / nb-licencies / note-chiffres introuvables dans " + PAGE)
     return html
 
 
 def main():
-    total = lire_total()
-    print("Adhésions {} : {}".format(SAISON, total))
+    tarifs = lire_par_tarif(se_connecter())
+    inconnus = set(tarifs) - TARIFS
+    if inconnus:
+        sys.exit("Tarifs inconnus, à ajouter au script : " + ", ".join(sorted(inconnus)))
+    total = sum(tarifs.values())
+    licencies = tarifs[TARIF_LICENCIE]
+    print("Adhésions {} : {}, dont licenciés : {}".format(SAISON, total, licencies))
     if total == 0:
         sys.exit("Aucune adhésion comptée : page laissée telle quelle.")
     with open(PAGE, encoding="utf-8", newline="") as f:
         html = f.read()
-    html = mettre_a_jour(html, total, datetime.datetime.now(ZoneInfo("Europe/Paris")).date())
+    html = mettre_a_jour(html, total, licencies, datetime.datetime.now(ZoneInfo("Europe/Paris")).date())
     if os.environ.get("PUBLIER") != "true":
         print("Essai : la page serait mise à jour, rien n'est modifié.")
         return
