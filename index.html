@@ -120,7 +120,8 @@
     .extra-panel p{color:var(--muted);margin-top:6px}
     @media(max-width:640px){.club-stats,.group-grid{grid-template-columns:repeat(2,1fr)}}
     /* La route sous l'en-tête : le cycliste avance avec la lecture de la page. */
-    .ride-bar{--size:38px;position:absolute;left:0;right:0;bottom:-6px;height:6px;background:var(--deep);pointer-events:none}
+    .ride-bar{--size:38px;position:absolute;left:0;right:0;bottom:-6px;height:6px;background:var(--deep);pointer-events:none;opacity:0;transition:opacity .5s}
+    .ride-bar.rolling{opacity:1;transition-duration:.15s}
     .ride-bar-done{position:absolute;inset:0;background:var(--orange);transform:scaleX(0);transform-origin:left}
     .ride-bar-finish{position:absolute;right:0;bottom:0;width:16px;height:6px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/6px 6px}
     .ride-bar-rider{position:absolute;left:0;bottom:4px;width:var(--size);height:var(--size);overflow:visible}
@@ -527,7 +528,13 @@
         frame = position === goal() ? 0 : requestAnimationFrame(move);
       };
       const wake = () => { frame ||= requestAnimationFrame(move); };
-      addEventListener('scroll', wake, {passive: true});
+      let stopped;
+      addEventListener('scroll', () => {
+        bar.classList.add('rolling');
+        clearTimeout(stopped);
+        stopped = setTimeout(() => bar.classList.remove('rolling'), 900);
+        wake();
+      }, {passive: true});
       addEventListener('resize', wake);
       wake();
     }
