@@ -119,6 +119,13 @@
     .extra-panel{background:#fffdf7;border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:16px}
     .extra-panel p{color:var(--muted);margin-top:6px}
     @media(max-width:640px){.club-stats,.group-grid{grid-template-columns:repeat(2,1fr)}}
+    /* Survol : l'information sous la souris est légèrement mise en évidence. */
+    .card,.club-stats>div,.group-card,.ride,.practice,.extra-panel,.federation-links a{transition:transform .22s ease-out,box-shadow .22s ease-out,border-color .22s ease-out}
+    .price-row{transition:background-color .22s ease-out,box-shadow .22s ease-out}
+    @media(hover:hover){
+      :is(.card,.club-stats>div,.group-card,.ride,.practice,.extra-panel,.federation-links a):hover{transform:translateY(-3px);border-color:var(--orange);box-shadow:0 10px 22px #07315a24}
+      .price-row:hover{background:#ffffff1f;box-shadow:-12px 0 #ffffff1f,12px 0 #ffffff1f}
+    }
     /* La route sous l'en-tête : le cycliste avance avec la lecture de la page. */
     .ride-bar{--size:38px;position:absolute;left:0;right:0;bottom:-6px;height:6px;background:var(--deep);pointer-events:none;opacity:0;transition:opacity .5s}
     .ride-bar.rolling{opacity:1;transition-duration:.15s}
