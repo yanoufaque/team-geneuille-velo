@@ -22,8 +22,16 @@ ORG = "team-geneuille-velo-25"
 FORM = "adhesion-tgv-2027-1"
 SAISON = "2027"
 # Noms exacts des tarifs du formulaire HelloAsso.
-TARIF_LICENCIE = "Adhésion licencié"
-TARIFS = {TARIF_LICENCIE, "Non licencié"}
+TARIFS_LICENCIES = {
+    "Adhésion licencié",  # premières inscriptions, avant les tarifs par licence
+    "Licence FFC Loisir",
+    "Licence FFC Épreuve de masse",
+    "Licence FFC Access",
+    "Licence FFC Open",
+    "Licence FFC Jeune (U7 à U17)",
+    "Licencié FSGT",
+}
+TARIFS = TARIFS_LICENCIES | {"Non licencié"}
 
 PAGE = "index.html"
 NOMBRE_RE = re.compile(r'(<strong id="nb-adherents">)\d+(</strong>)')
@@ -96,7 +104,7 @@ def main():
     if inconnus:
         sys.exit("Tarifs inconnus, à ajouter au script : " + ", ".join(sorted(inconnus)))
     total = sum(tarifs.values())
-    licencies = tarifs[TARIF_LICENCIE]
+    licencies = sum(tarifs[t] for t in TARIFS_LICENCIES)
     print("Adhésions {} : {}, dont licenciés : {}".format(SAISON, total, licencies))
     if total == 0:
         sys.exit("Aucune adhésion comptée : page laissée telle quelle.")
