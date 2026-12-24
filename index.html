@@ -37,7 +37,7 @@
     .button:hover{background:#ff924e;transform:translateY(-2px)}
     .hero .button{margin-top:27px}
     .scene{position:relative;align-self:stretch;display:grid;align-items:center;min-height:340px}
-    .scene svg{width:100%;height:auto;display:block}.hero-photo{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:22px;box-shadow:0 16px 35px #03234066}
+    .scene svg{width:100%;height:auto;display:block}.hero-photo{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block}.hero-frame{position:relative;overflow:hidden;border-radius:22px;box-shadow:0 16px 35px #03234066}
     /* Pour une future photo, ajoutez background-image à .scene et masquez .scene-art. */
     .scene-label{position:absolute;bottom:20px;right:8px;border:1px solid #5083a7;background:var(--deep);padding:5px 11px;border-radius:20px;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#d5edf5}
     section{padding:65px 0}
@@ -122,6 +122,12 @@
     /* Survol : réservé aux liens, pour ne pas faire croire qu'une case est cliquable. */
     .federation-links a{transition:transform .22s ease-out,box-shadow .22s ease-out,border-color .22s ease-out}
     @media(hover:hover){.federation-links a:hover{transform:translateY(-3px);border-color:var(--orange);box-shadow:0 10px 22px #07315a24}}
+    /* Photo d'accueil : au survol, elle s'approche, suit la souris et des feuilles tombent. */
+    .hero-photo{transition:transform .7s cubic-bezier(.2,.7,.3,1)}
+    .hero-frame.alive .hero-photo{transform:translate(var(--pan-x,0%),var(--pan-y,0%)) scale(1.14)}
+    .leaf{position:absolute;left:var(--x);top:-6%;width:var(--w);height:var(--w);border-radius:0 100% 0 100%;background:var(--c);opacity:0;pointer-events:none;transition:opacity .5s;animation:leaf-fall var(--t) linear var(--d) infinite paused}
+    .hero-frame.alive .leaf{opacity:.9;animation-play-state:running}
+    @keyframes leaf-fall{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(26px,120px) rotate(110deg) rotateY(50deg)}50%{transform:translate(-8px,240px) rotate(200deg)}75%{transform:translate(30px,360px) rotate(310deg) rotateY(-50deg)}100%{transform:translate(4px,480px) rotate(420deg)}}
     /* La route sous l'en-tête : le cycliste avance avec la lecture de la page. */
     .ride-bar{--size:38px;position:absolute;left:0;right:0;bottom:-6px;height:6px;background:var(--deep);pointer-events:none;opacity:0;transition:opacity .5s}
     .ride-bar.rolling{opacity:1;transition-duration:.15s}
@@ -200,8 +206,7 @@
           <a class="button" href="#adhesion">Nous rejoindre <span aria-hidden="true">→</span></a>
         </div>
         <div class="scene">
-          <img class="hero-photo" src="images/accueil-1200.webp" srcset="images/accueil-720.webp 720w, images/accueil-1200.webp 1200w" sizes="(max-width: 800px) 92vw, 572px" alt="Des cyclistes sur un parcours en sous-bois">
-          
+          <div class="hero-frame"><img class="hero-photo" src="images/accueil-1200.webp" srcset="images/accueil-720.webp 720w, images/accueil-1200.webp 1200w" sizes="(max-width: 800px) 92vw, 572px" alt="Des cyclistes sur un parcours en sous-bois"></div>
         </div>
       </div>
     </div>
@@ -540,6 +545,25 @@
       }, {passive: true});
       addEventListener('resize', wake);
       wake();
+    }
+    // La photo d'accueil s'anime sous la souris.
+    if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+      const frame = document.querySelector('.hero-frame');
+      const colors = ['#e8a33d', '#d9772b', '#c9b23a', '#b5532a'];
+      for (let i = 0; i < 12; i++) {
+        const leaf = document.createElement('span');
+        const time = 4 + i * 7 % 5 * .6;
+        leaf.className = 'leaf';
+        leaf.style.cssText = `--x:${(i * 37 + 5) % 96}%;--w:${8 + i * 5 % 7}px;--c:${colors[i % 4]};--t:${time}s;--d:${-time * (i * 5 % 12) / 12}s`;
+        frame.append(leaf);
+      }
+      frame.addEventListener('pointermove', event => {
+        const box = frame.getBoundingClientRect();
+        frame.style.setProperty('--pan-x', `${(.5 - (event.clientX - box.left) / box.width) * 12}%`);
+        frame.style.setProperty('--pan-y', `${(.5 - (event.clientY - box.top) / box.height) * 12}%`);
+        frame.classList.add('alive');
+      });
+      frame.addEventListener('pointerleave', () => frame.classList.remove('alive'));
     }
   </script>
 </body>
