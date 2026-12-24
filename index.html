@@ -73,7 +73,7 @@
     .note{font-size:.87rem;color:var(--muted);margin-top:16px}
     .join-grid{display:grid;gap:22px;align-items:stretch}
     .join-panel{background:var(--forest);color:var(--paper);padding:26px;border-radius:20px}
-    .join-panel{display:flex;align-items:center;gap:36px}.join-text{flex:1;min-width:0}.join-logo{flex:none;border-radius:50%}
+    .join-panel{display:flex;align-items:center;gap:36px}.join-text{flex:1;min-width:0}.join-logo{flex:none;border-radius:50%;transform:perspective(600px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));filter:drop-shadow(var(--shadow-x,0px) var(--shadow-y,6px) 10px #03172b80);transition:transform .25s ease-out,filter .25s ease-out;will-change:transform}
     .join-panel h3{font-size:1.5rem}
     .price-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #5384a8}
     .price-row strong{font-size:1.2rem}
@@ -428,6 +428,26 @@
         if (entry.isIntersecting) { last = performance.now(); frame = requestAnimationFrame(tick); }
       }).observe(svg);
     })();
+    // Le logo de la partie Adhésion s'incline vers la souris.
+    if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+      const panel = document.querySelector('.join-panel');
+      const logo = panel.querySelector('.join-logo');
+      const limit = value => Math.max(-1, Math.min(1, value));
+      const tilt = (x, y) => {
+        logo.style.setProperty('--tilt-y', `${x * 25}deg`);
+        logo.style.setProperty('--tilt-x', `${y * -20}deg`);
+        logo.style.setProperty('--shadow-x', `${x * -12}px`);
+        logo.style.setProperty('--shadow-y', `${6 - y * 10}px`);
+      };
+      panel.addEventListener('pointermove', event => {
+        const box = panel.getBoundingClientRect();
+        // Centre du logo, mesuré sans l'inclinaison en cours.
+        const centerX = box.left + logo.offsetLeft - panel.offsetLeft + logo.offsetWidth / 2;
+        const centerY = box.top + logo.offsetTop - panel.offsetTop + logo.offsetHeight / 2;
+        tilt(limit((event.clientX - centerX) / 320), limit((event.clientY - centerY) / 130));
+      });
+      panel.addEventListener('pointerleave', () => tilt(0, 0));
+    }
   </script>
 </body>
 </html>
