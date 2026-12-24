@@ -29,7 +29,9 @@ TARIFS_LICENCIES = {
     "Licence FFC Access",
     "Licence FFC Open",
     "Licence FFC Jeune (U7 à U17)",
-    "Licencié FSGT",
+    "Licence FSGT Adulte",
+    "Licence FSGT Jeune (13 à 17 ans)",
+    "Licence FSGT Enfant (0 à 12 ans)",
 }
 TARIFS = TARIFS_LICENCIES | {"Non licencié"}
 
