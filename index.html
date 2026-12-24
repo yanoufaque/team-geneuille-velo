@@ -119,6 +119,17 @@
     .extra-panel{background:#fffdf7;border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:16px}
     .extra-panel p{color:var(--muted);margin-top:6px}
     @media(max-width:640px){.club-stats,.group-grid{grid-template-columns:repeat(2,1fr)}}
+    /* Survol : réservé aux liens, pour ne pas faire croire qu'une case est cliquable. */
+    .federation-links a{transition:transform .22s ease-out,box-shadow .22s ease-out,border-color .22s ease-out}
+    @media(hover:hover){.federation-links a:hover{transform:translateY(-3px);border-color:var(--orange);box-shadow:0 10px 22px #07315a24}}
+    /* La route sous l'en-tête : le cycliste avance avec la lecture de la page. */
+    .ride-bar{--size:38px;position:absolute;left:0;right:0;bottom:-6px;height:6px;background:var(--deep);pointer-events:none;opacity:0;transition:opacity .5s}
+    .ride-bar.rolling{opacity:1;transition-duration:.15s}
+    .ride-bar-done{position:absolute;inset:0;background:var(--orange);transform:scaleX(0);transform-origin:left}
+    .ride-bar-finish{position:absolute;right:0;bottom:0;width:16px;height:6px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/6px 6px}
+    .ride-bar-rider{position:absolute;left:0;bottom:4px;width:var(--size);height:var(--size);overflow:visible}
+    @media(max-width:640px){.ride-bar{--size:22px}.nav{padding-bottom:8px}}
+    @media(prefers-reduced-motion:reduce){.ride-bar-rider{display:none}}
     .partners{background:#edf4f9;border-top:1px solid var(--line);overflow:hidden}
     .partner-window{overflow:hidden;padding:24px 0 48px;margin:-6px 0 -48px}
     .partner-track{display:flex;width:max-content;animation:partner-scroll 55s linear infinite}
@@ -172,6 +183,11 @@
       <nav id="navigation" aria-label="Navigation principale">
         <a href="#club">Le club</a><a href="#sorties">Sorties</a><a href="#adhesion">Adhésion</a><a href="#contact">Contact</a>
       </nav>
+    </div>
+    <div class="ride-bar" aria-hidden="true">
+      <span class="ride-bar-done"></span>
+      <span class="ride-bar-finish"></span>
+      <svg class="ride-bar-rider" viewBox="-24 -52 48 52"><use href="#cycliste" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
   </header>
   <main id="contenu">
@@ -492,6 +508,38 @@
           ride.remove();
         });
       });
+    }
+    // Le cycliste de l'en-tête avance avec la lecture de la page.
+    {
+      const bar = document.querySelector('.ride-bar');
+      const done = bar.querySelector('.ride-bar-done');
+      const rider = bar.querySelector('.ride-bar-rider');
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let position = 0, facing = 1, frame = 0;
+      const goal = () => {
+        const height = document.documentElement.scrollHeight - innerHeight;
+        return height > 0 ? Math.max(0, Math.min(1, scrollY / height)) : 0;
+      };
+      const move = () => {
+        const gap = goal() - position;
+        position = calm || Math.abs(gap) < .0004 ? goal() : position + gap * .14;
+        if (Math.abs(gap) > .002) facing = Math.sign(gap);
+        const x = position * (bar.offsetWidth - rider.clientWidth);
+        done.style.transform = `scaleX(${(x + rider.clientWidth / 2 * (1 + (position > .999))) / bar.offsetWidth})`;
+        rider.style.transform = `translateX(${x}px) scaleX(${facing})`;
+        if (!calm) pedalRider(x * facing / 45);
+        frame = position === goal() ? 0 : requestAnimationFrame(move);
+      };
+      const wake = () => { frame ||= requestAnimationFrame(move); };
+      let stopped;
+      addEventListener('scroll', () => {
+        bar.classList.add('rolling');
+        clearTimeout(stopped);
+        stopped = setTimeout(() => bar.classList.remove('rolling'), 900);
+        wake();
+      }, {passive: true});
+      addEventListener('resize', wake);
+      wake();
     }
   </script>
 </body>
