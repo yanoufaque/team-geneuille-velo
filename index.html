@@ -128,15 +128,19 @@
     .partner-pause{background:transparent;border:1px solid var(--line);color:var(--forest);border-radius:9px;padding:7px 12px;cursor:pointer;font-size:.85rem;font-weight:650}
     .partners.paused .partner-track,.partner-window:hover .partner-track{animation-play-state:paused}
     @keyframes partner-scroll{to{transform:translateX(-50%)}}
-    /* Survol d'un sponsor : la carte se soulève, un reflet passe, les autres s'effacent. */
-    .partner-card{position:relative;overflow:hidden;transition:transform .3s cubic-bezier(.2,.9,.3,1.3),box-shadow .3s,border-color .3s,opacity .3s}
-    .partner-card::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ffb45c66 50%,transparent 65%);transform:translateX(-110%);pointer-events:none}
+    /* Survol d'un sponsor : une route apparaît sous le logo et le cycliste du club la traverse. */
+    .partner-card{position:relative;overflow:hidden;transition:transform .3s,box-shadow .3s,border-color .3s}
+    .partner-card img{transition:transform .35s}
+    .partner-ride{position:absolute;left:0;bottom:0;width:100%;height:38px;pointer-events:none;animation:partner-road .35s ease-out}
+    .partner-ride use{animation:partner-ride 2.2s linear infinite}
+    .partner-ride .dashes{animation:partner-dashes .5s linear infinite}
+    @keyframes partner-road{from{transform:translateY(100%)}}
+    @keyframes partner-ride{from{transform:translate(-22px,33px) scale(.66)}to{transform:translate(227px,33px) scale(.66)}}
+    @keyframes partner-dashes{to{stroke-dashoffset:16}}
     @media(hover:hover){
-      .partner-track:has(.partner-card:hover) .partner-card:not(:hover){opacity:.5}
-      .partner-card:hover{z-index:1;transform:translateY(-4px) scale(1.1);box-shadow:0 0 0 2px var(--orange),0 14px 26px #07315a40}
-      .partner-card:hover::after{transform:translateX(110%);transition:transform .7s ease-out}
+      .partner-card:hover{transform:translateY(-6px);box-shadow:0 14px 24px #07315a38}
+      .partner-card.riding img{transform:translateY(-14px) scale(.8)}
     }
-    .partner-card:focus-visible{box-shadow:0 0 0 2px var(--orange)}
     @media(prefers-reduced-motion:reduce){
       .partner-track{animation:none}
       .partner-window{overflow-x:auto}
@@ -214,7 +218,7 @@
             <div class="practice practice-main">
               <svg viewBox="0 0 600 150" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><path d="M0 150V104Q90 62 190 88T390 60T600 78V150Z" fill="#1f6ba6"/><path d="M250 150C330 118 520 126 500 98C488 82 430 88 440 71L446 71C442 84 540 78 552 100C566 128 440 126 400 150Z" fill="#07315a"/><path d="M325 150C380 124 540 126 526 99C516 82 440 86 443 71" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="11 9"/><path class="rider-path" d="M235 192C265 176 295 163 325 150C380 124 540 126 526 99C516 82 440 86 443 71" fill="none"/><g class="rider" fill="none" stroke-linecap="round" stroke-linejoin="round">
                 <ellipse cx="0" cy="0" rx="22" ry="2.6" fill="#03172b" opacity=".45"/>
-                <g class="rider-side">
+                <g class="rider-side"><g id="cycliste">
                   <path class="leg-far" stroke="#c98f63" stroke-width="3.4"/><path class="short-far" stroke="#0a1a2b" stroke-width="5"/><path class="shoe-far" stroke="#c4d2de" stroke-width="2.6"/><path class="crank-far" stroke="#9fb4c6" stroke-width="1.4"/>
                   <g class="wheel" transform="translate(-13.5 -10)"><circle r="9.3" stroke="#0a1a2b" stroke-width="2.2"/><circle r="8" stroke="#fff" stroke-width="1.1"/><path d="M0-8V8M-8 0H8M-5.7-5.7L5.7 5.7M-5.7 5.7L5.7-5.7" stroke="#fff" stroke-width=".45" opacity=".75"/></g>
                   <g class="wheel" transform="translate(13.5 -10)"><circle r="9.3" stroke="#0a1a2b" stroke-width="2.2"/><circle r="8" stroke="#fff" stroke-width="1.1"/><path d="M0-8V8M-8 0H8M-5.7-5.7L5.7 5.7M-5.7 5.7L5.7-5.7" stroke="#fff" stroke-width=".45" opacity=".75"/></g>
@@ -225,7 +229,7 @@
                   <path d="M-10-29.5Q-9-39.5 3.5-42.6Q8-43 8.2-39.6Q4-33-2.4-27.6Q-7.6-26-10-29.5Z" fill="#ff7a1a"/><path d="M-8.8-33.4Q-4.4-31.4-.6-29.2" stroke="#fff" stroke-width="1.3"/>
                   <path d="M5.6-39.6L8.6-32.8L14.4-27.6" stroke="#f0b98d" stroke-width="2.6"/><path d="M5.6-39.6L7.8-34.6" stroke="#1f8fe0" stroke-width="4"/>
                   <path d="M7.4-41.6L9.6-43.6" stroke="#f0b98d" stroke-width="2.8"/><circle cx="11.2" cy="-45" r="3.3" fill="#f0b98d"/><path d="M5.6-45.6Q7-51 12.4-50.2Q15.8-49.2 15.6-46.2Q10.4-47 5.6-45.6Z" fill="#fff"/><path d="M12.6-45.2L15-45" stroke="#0a1a2b" stroke-width="1.5"/>
-                </g>
+                </g></g>
                 <g class="rider-back">
                   <path d="M0-1V-19" stroke="#0a1a2b" stroke-width="3"/><path d="M0-2V-18" stroke="#fff" stroke-width="1"/>
                   <path class="back-l" stroke="#f0b98d" stroke-width="3.4"/><path class="back-r" stroke="#f0b98d" stroke-width="3.4"/>
@@ -362,7 +366,7 @@
     }));
     document.getElementById('year').textContent = new Date().getFullYear();
     // Cycliste de « Nos pratiques » : il suit la route et pédale.
-    (() => {
+    const pedalRider = (() => {
       const svg = document.querySelector('.practice-main svg');
       const road = svg.querySelector('.rider-path');
       const rider = svg.querySelector('.rider');
@@ -402,6 +406,12 @@
         part('crank' + far).setAttribute('d', `M${AXLE}L${foot}`);
       };
 
+      const pedalAt = seconds => {
+        drawLeg(seconds * 7, '');
+        drawLeg(seconds * 7 + Math.PI, '-far');
+        wheels.forEach((w, i) => w.setAttribute('transform', `${bases[i]} rotate(${seconds * 520 % 360})`));
+      };
+
       const draw = seconds => {
         const progress = seconds % LOOP / LOOP;
         const [x, y] = pointAt(progress), [x1, y1] = pointAt(Math.max(0, progress - .012)), [x2, y2] = pointAt(Math.min(1, progress + .012));
@@ -414,17 +424,15 @@
         side.style.display = seenFromBehind ? 'none' : '';
         back.style.display = seenFromBehind ? '' : 'none';
         side.setAttribute('transform', `scale(${Math.sign(hx) || 1} 1) rotate(-3)`);
+        pedalAt(seconds);
         const pedal = seconds * 7;
-        drawLeg(pedal, '');
-        drawLeg(pedal + Math.PI, '-far');
-        wheels.forEach((w, i) => w.setAttribute('transform', `${bases[i]} rotate(${seconds * 520 % 360})`));
         const lift = 3.6 * Math.sin(pedal);
         part('back-l').setAttribute('d', `M-3-24L-4.4 ${-16 + lift / 2}L-3 ${-7 + lift}`);
         part('back-r').setAttribute('d', `M3-24L4.4 ${-16 - lift / 2}L3 ${-7 - lift}`);
       };
 
       draw(7.2);
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return pedalAt;
       let frame = 0, elapsed = 0, last = 0;
       const tick = now => {
         elapsed += Math.min(.1, (now - last) / 1000);
@@ -436,6 +444,7 @@
         cancelAnimationFrame(frame);
         if (entry.isIntersecting) { last = performance.now(); frame = requestAnimationFrame(tick); }
       }).observe(svg);
+      return pedalAt;
     })();
     // Le logo de la partie Adhésion s'incline vers la souris.
     if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
@@ -456,6 +465,33 @@
         tilt(limit((event.clientX - centerX) / 320), limit((event.clientY - centerY) / 130));
       });
       panel.addEventListener('pointerleave', () => tilt(0, 0));
+    }
+    // Au survol d'un sponsor, le cycliste du club passe sous son logo.
+    if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+      const ride = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      ride.setAttribute('class', 'partner-ride');
+      ride.setAttribute('viewBox', '0 0 205 38');
+      ride.setAttribute('preserveAspectRatio', 'xMidYMax slice');
+      ride.setAttribute('aria-hidden', 'true');
+      ride.innerHTML = '<path d="M0 25H205V38H0Z" fill="#07315a"/><path class="dashes" d="M0 35H205" stroke="#fff" stroke-width="1.6" stroke-dasharray="9 7"/><use href="#cycliste" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+      let frame = 0;
+      const pedal = now => {
+        pedalRider(now / 1000);
+        frame = requestAnimationFrame(pedal);
+      };
+      partnerSection.querySelectorAll('.partner-card').forEach(card => {
+        card.addEventListener('pointerenter', () => {
+          cancelAnimationFrame(frame);
+          card.append(ride);
+          card.classList.add('riding');
+          frame = requestAnimationFrame(pedal);
+        });
+        card.addEventListener('pointerleave', () => {
+          cancelAnimationFrame(frame);
+          card.classList.remove('riding');
+          ride.remove();
+        });
+      });
     }
   </script>
 </body>
