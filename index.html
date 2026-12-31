@@ -218,6 +218,23 @@
     @media(max-width:780px){.nav{min-height:98px}.brand{gap:12px;font-size:1.25rem}.brand-mark{width:84px;height:84px}.brand small{font-size:.67rem}}
     @media(max-width:640px){.nav{min-height:88px;gap:0 10px}.brand{flex:1;min-width:0;gap:11px;font-size:1.3rem}.brand-mark{width:74px;height:74px}.brand small{font-size:.66rem;letter-spacing:.08em;margin-top:4px}.menu-toggle{padding:8px 10px}html{scroll-padding-top:84px}}
       
+    /* Encart « Bonne année 2027 » : à supprimer après janvier (il se masque seul le 1er février). */
+    .wishes{background:#8ce3e0;color:var(--deep)}
+    .wishes[hidden]{display:none}
+    .wishes-row{display:flex;align-items:center;justify-content:center;gap:32px;padding:20px 0}
+    .wishes-play{position:relative;flex:none;width:136px;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--deep);cursor:pointer;box-shadow:0 10px 22px #07315a55;transition:transform .2s}
+    .wishes-play:hover{transform:scale(1.03)}
+    .wishes-play img{display:block;width:100%;height:auto}
+    .wishes-play span{position:absolute;inset:0;margin:auto;width:54px;height:54px;display:grid;place-items:center;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px #ffffffd9}
+    .wishes-play svg{width:22px;height:22px;margin-left:4px}
+    .wishes h2{font-size:clamp(1.55rem,3.8vw,2.7rem)}
+    .wishes p{margin-top:8px;max-width:440px}
+    .wishes-dialog{padding:0;border:0;border-radius:18px;overflow:hidden;background:var(--deep);max-width:none;max-height:none}
+    .wishes-dialog::backdrop{background:#03172be0}
+    .wishes-dialog video{display:block;width:min(92vw,68vh,576px);height:auto;aspect-ratio:4/5}
+    .wishes-close{display:block;width:100%;min-height:46px;border:0;background:var(--deep);color:var(--white);font-weight:700;cursor:pointer}
+    .wishes-close:focus-visible{outline-offset:-5px}
+    @media(max-width:640px){.wishes-row{gap:18px;padding:16px 0;justify-content:flex-start}.wishes-play{width:104px}.wishes p{font-size:.95rem;line-height:1.45}}
   </style>
 </head>
 <body>
@@ -240,6 +257,16 @@
     </div>
   </header>
   <main id="contenu">
+    <div class="wishes" id="voeux">
+      <div class="wrap wishes-row">
+        <button class="wishes-play" type="button" aria-label="Lire la vidéo Bonne année 2027 (16 secondes, avec le son)">
+          <img src="images/bonne-annee-2027.webp" width="400" height="500" alt="">
+          <span aria-hidden="true"><svg viewBox="0 0 22 22"><path d="M3 1L20 11L3 21Z" fill="#07315a"/></svg></span>
+        </button>
+        <div><h2>Bonne année 2027&nbsp;!</h2><p>Le Team Geneuille Vélo vous souhaite une belle année sur la route et sur les chemins.</p></div>
+      </div>
+      <dialog class="wishes-dialog" aria-label="Vidéo Bonne année 2027"><button class="wishes-close" type="button">Fermer ✕</button></dialog>
+    </div>
     <div class="hero">
       <div class="wrap hero-grid">
         <div class="hero-copy">
@@ -429,6 +456,29 @@
       nav.classList.remove('open');
       toggle.setAttribute('aria-expanded', 'false');
     }));
+    // Vœux 2027 : la vidéo n'est chargée qu'au clic, et l'encart se masque le 1er février 2027.
+    {
+      const wishes = document.getElementById('voeux');
+      const dialog = wishes.querySelector('dialog');
+      wishes.hidden = new Date() >= new Date(2027, 1, 1);
+      wishes.querySelector('.wishes-play').addEventListener('click', () => {
+        const video = document.createElement('video');
+        video.src = 'videos/bonne-annee-2027.mp4';
+        video.controls = video.playsInline = true;
+        dialog.prepend(video);
+        dialog.showModal();
+        video.play().catch(() => {});
+      });
+      dialog.addEventListener('click', event => {
+        if (event.target === dialog || event.target.closest('.wishes-close')) dialog.close();
+      });
+      // La fermeture arrête aussi le son.
+      dialog.addEventListener('close', () => {
+        const video = dialog.querySelector('video');
+        video.pause();
+        video.remove();
+      });
+    }
     document.getElementById('year').textContent = new Date().getFullYear();
     // Cycliste de « Nos pratiques » : il suit la route et pédale.
     const pedalRider = (() => {
